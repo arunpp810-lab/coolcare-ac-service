@@ -1,1 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>CoolCare AC Service Bill</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    padding:15px;
+    font-family:Arial,sans-serif;
+    background:#eef5f9;
+    color:#222;
+}
+
+.container{
+    max-width:600px;
+    margin:auto;
+}
+
+.bill{
+    background:#fff;
+    padding:22px;
+    border-radius:14px;
+    box-shadow:0 4px 18px rgba(0,0,0,.12);
+}
+
+.header{
+    text-align:center;
+    border-bottom:2px solid #0879c9;
+    padding-bottom:16px;
+}
+
+.header h1{
+    margin:0;
+    color:#0879c9;
+    font-size:26px;
+}
+
+.header p{
+    margin:5px 0 0;
+    font-size:14px;
+}
+
+h3{
+    margin-top:20px;
+    margin-bottom:8px;
+}
+
+input,
+select{
+    width:100%;
+    padding:13px;
+    margin:5px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:15px;
+    background:white;
+}
+
+.row{
+    display:flex;
+    gap:10px;
+}
+
+.row > *{
+    flex:1;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+th,
+td{
+    border:1px solid #ddd;
+    padding:11px;
+    font-size:14px;
+    text-align:left;
+}
+
+th{
+    background:#f1f1f1;
+}
+
+.total{
+    text-align:right;
+    font-size:23px;
+    font-weight:bold;
+    margin-top:16px;
+}
+
+.thanks{
+    text-align:center;
+    margin-top:30px;
+    font-size:14px;
+}
+
+#result{
+    display:none;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:22px;
+}
+
+button{
+    border:none;
+    padding:15px 8px;
+    border-radius:9px;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.generate{
+    background:#0879c9;
+    color:white;
+}
+
+.share{
+    background:#007aff;
+    color:white;
+}
+
+.print{
+    background:#222;
+    color:white;
+}
+
+.reset{
+    background:#ddd;
+    color:#222;
+}
+
+@media print{
+
+    body{
+        background:white;
+        padding:0;
+    }
+
+    .form,
+    .buttons{
+        display:none !important;
+    }
+
+    .bill{
+        box-shadow:none;
+        border-radius:0;
+    }
+
+    #result{
+        display:block !important;
+    }
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+<div class="bill">
+
+<!-- HEADER -->
+
+<div class="header">
+
+<h1>COOLCARE AC SERVICE</h1>
+
+<p>AC Service & Maintenance</p>
+
+<p>Customer Bill / Invoice</p>
+
+</div>
+
+
+<!-- CUSTOMER FORM -->
+
+<div class="form">
+
+<h3>Customer Details</h3>
+
+<input
+id="customer"
+type="text"
+placeholder="Customer Name"
+>
+
+<input
+id="phone"
+type="tel"
+placeholder="Customer Phone Number"
+>
+
+<input
+id="address"
+type="text"
+placeholder="Address"
+>
+
+
+<div class="row">
+
+<input
+id="date"
+type="date"
+>
+
+<input
+id="invoice"
+type="text"
+readonly
+>
+
+</div>
+
+
+<h3>AC Details</h3>
+
+<input
+id="brand"
+type="text"
+placeholder="AC Brand / Model"
+>
+
+
+<select id="service">
+
+<option value="">
+Select Service
+</option>
+
+<option value="AC General Service">
+AC General Service
+</option>
+
+<option value="AC Deep Cleaning">
+AC Deep Cleaning
+</option>
+
+<option value="AC Installation">
+AC Installation
+</option>
+
+<option value="AC Gas Charging">
+AC Gas Charging
+</option>
+
+<option value="AC Repair">
+AC Repair
+</option>
+
+<option value="AC Maintenance">
+AC Maintenance
+</option>
+
+</select>
+
+
+<h3>Charges</h3>
+
+<div class="row">
+
+<input
+id="labour"
+type="number"
+min="0"
+placeholder="Labour ₹"
+>
+
+<input
+id="parts"
+type="number"
+min="0"
+placeholder="Parts ₹"
+>
+
+</div>
+
+
+<select id="payment">
+
+<option value="Paid">
+Paid
+</option>
+
+<option value="Pending">
+Pending
+</option>
+
+</select>
+
+</div>
+
+
+<!-- BILL RESULT -->
+
+<div id="result">
+
+<h3>Invoice Details</h3>
+
+
+<table>
+
+<tr>
+<th>Invoice No.</th>
+<td id="rInvoice"></td>
+</tr>
+
+<tr>
+<th>Date</th>
+<td id="rDate"></td>
+</tr>
+
+<tr>
+<th>Customer</th>
+<td id="rCustomer"></td>
+</tr>
+
+<tr>
+<th>Phone</th>
+<td id="rPhone"></td>
+</tr>
+
+<tr>
+<th>Address</th>
+<td id="rAddress"></td>
+</tr>
+
+<tr>
+<th>AC Model</th>
+<td id="rBrand"></td>
+</tr>
+
+<tr>
+<th>Service</th>
+<td id="rService"></td>
+</tr>
+
+</table>
+
+
+<table>
+
+<tr>
+
+<th>Description</th>
+
+<th>Amount</th>
+
+</tr>
+
+
+<tr>
+
+<td>
+Labour Charge
+</td>
+
+<td id="rLabour">
+₹0.00
+</td>
+
+</tr>
+
+
+<tr>
+
+<td>
+Parts / Materials
+</td>
+
+<td id="rParts">
+₹0.00
+</td>
+
+</tr>
+
+
+<tr>
+
+<th>
+Total
+</th>
+
+<th id="rTotal">
+₹0.00
+</th>
+
+</tr>
+
+</table>
+
+
+<div class="total">
+
+Total Amount:
+<span id="bigTotal">
+₹0.00
+</span>
+
+</div>
+
+
+<p>
+
+<b>Payment Status:</b>
+
+<span id="rPayment"></span>
+
+</p>
+
+
+<div class="thanks">
+
+Thank you for choosing
+<b>CoolCare AC Service!</b>
+
+</div>
+
+</div>
+
+
+<!-- BUTTONS -->
+
+<div class="buttons">
+
+<button
+class="generate"
+onclick="generateBill()"
+>
+Generate Bill
+</button>
+
+
+<button
+class="share"
+onclick="shareBill()"
+>
+📤 Share Bill
+</button>
+
+
+<button
+class="print"
+onclick="printBill()"
+>
+🖨️ Print / Save PDF
+</button>
+
+
+<button
+class="reset"
+onclick="resetBill()"
+>
+Reset
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   DATE
+========================= */
+
+var today = new Date();
+
+var year = today.getFullYear();
+
+var month =
+String(today.getMonth() + 1).padStart(2,"0");
+
+var day =
+String(today.getDate()).padStart(2,"0");
+
+document.getElementById("date").value =
+year + "-" + month + "-" + day;
+
+
+/* =========================
+   INVOICE NUMBER
+========================= */
+
+function createInvoice(){
+
+    return "CC-" +
+    Math.floor(
+        100000 +
+        Math.random() * 900000
+    );
+
+}
+
+document.getElementById("invoice").value =
+createInvoice();
+
+
+/* =========================
+   GENERATE BILL
+========================= */
+
+function generateBill(){
+
+    var customer =
+    document.getElementById("customer")
+    .value.trim();
+
+    var phone =
+    document.getElementById("phone")
+    .value.trim();
+
+    var address =
+    document.getElementById("address")
+    .value.trim();
+
+    var date =
+    document.getElementById("date")
+    .value;
+
+    var invoice =
+    document.getElementById("invoice")
+    .value;
+
+    var brand =
+    document.getElementById("brand")
+    .value.trim();
+
+    var service =
+    document.getElementById("service")
+    .value;
+
+    var labour =
+    Number(
+        document.getElementById("labour").value
+    ) || 0;
+
+    var parts =
+    Number(
+        document.getElementById("parts").value
+    ) || 0;
+
+    var payment =
+    document.getElementById("payment")
+    .value;
+
+    var total = labour + parts;
+
+
+    if(customer === ""){
+
+        alert("Please enter Customer Name");
+
+        return false;
+
+    }
+
+
+    document.getElementById("rInvoice")
+    .textContent = invoice;
+
+    document.getElementById("rDate")
+    .textContent = date;
+
+    document.getElementById("rCustomer")
+    .textContent = customer;
+
+    document.getElementById("rPhone")
+    .textContent = phone;
+
+    document.getElementById("rAddress")
+    .textContent = address;
+
+    document.getElementById("rBrand")
+    .textContent = brand;
+
+    document.getElementById("rService")
+    .textContent = service;
+
+    document.getElementById("rLabour")
+    .textContent =
+    "₹" + labour.toFixed(2);
+
+    document.getElementById("rParts")
+    .textContent =
+    "₹" + parts.toFixed(2);
+
+    document.getElementById("rTotal")
+    .textContent =
+    "₹" + total.toFixed(2);
+
+    document.getElementById("bigTotal")
+    .textContent =
+    "₹" + total.toFixed(2);
+
+    document.getElementById("rPayment")
+    .textContent = payment;
+
+
+    document.getElementById("result")
+    .style.display = "block";
+
+
+    return true;
+}
+
+
+/* =========================
+   SHARE BILL
+========================= */
+
+async function shareBill(){
+
+    var customer =
+    document.getElementById("customer")
+    .value.trim();
+
+    var phone =
+    document.getElementById("phone")
+    .value.trim();
+
+    var invoice =
+    document.getElementById("invoice")
+    .value;
+
+    var brand =
+    document.getElementById("brand")
+    .value.trim();
+
+    var service =
+    document.getElementById("service")
+    .value;
+
+    var labour =
+    Number(
+        document.getElementById("labour").value
+    ) || 0;
+
+    var parts =
+    Number(
+        document.getElementById("parts").value
+    ) || 0;
+
+    var payment =
+    document.getElementById("payment")
+    .value;
+
+    var total = labour + parts;
+
+
+    if(customer === ""){
+
+        alert("Please enter Customer Name");
+
+        return;
+
+    }
+
+
+    var message =
+"COOLCARE AC SERVICE\n\n" +
+
+"Customer: " + customer + "\n" +
+
+"Phone: " + phone + "\n" +
+
+"Invoice No: " + invoice + "\n" +
+
+"AC Model: " + brand + "\n" +
+
+"Service: " + service + "\n\n" +
+
+"Labour: ₹" +
+labour.toFixed(2) + "\n" +
+
+"Parts: ₹" +
+parts.toFixed(2) + "\n\n" +
+
+"TOTAL: ₹" +
+total.toFixed(2) + "\n\n" +
+
+"Payment: " +
+payment + "\n\n" +
+
+"Thank you for choosing " +
+"CoolCare AC Service!";
+
+
+    /* iPhone / browser Share */
+
+    if(
+        navigator.share &&
+        navigator.canShare
+    ){
+
+        try{
+
+            await navigator.share({
+
+                title:
+                "CoolCare AC Service Bill",
+
+                text:
+                message
+
+            });
+
+            return;
+
+        }catch(error){
+
+            console.log(
+            "Share cancelled"
+            );
+
+        }
+
+    }
+
+
+    /* Fallback */
+
+    if(navigator.share){
+
+        try{
+
+            await navigator.share({
+
+                title:
+                "CoolCare AC Service Bill",
+
+                text:
+                message
+
+            });
+
+            return;
+
+        }catch(error){
+
+            console.log(
+            "Share cancelled"
+            );
+
+        }
+
+    }
+
+
+    /* If Share API is unavailable */
+
+    alert(
+    "Share option is not supported in this preview. " +
+    "Open the page in Safari and try again."
+    );
+
+}
+
+
+/* =========================
+   PRINT / PDF
+========================= */
+
+function printBill(){
+
+    var success =
+    generateBill();
+
+    if(!success){
+
+        return;
+
+    }
+
+    setTimeout(
+    function(){
+
+        window.print();
+
+    },
+    300
+    );
+
+}
+
+
+/* =========================
+   RESET
+========================= */
+
+function resetBill(){
+
+    document.getElementById("customer")
+    .value = "";
+
+    document.getElementById("phone")
+    .value = "";
+
+    document.getElementById("address")
+    .value = "";
+
+    document.getElementById("brand")
+    .value = "";
+
+    document.getElementById("service")
+    .value = "";
+
+    document.getElementById("labour")
+    .value = "";
+
+    document.getElementById("parts")
+    .value = "";
+
+    document.getElementById("payment")
+    .value = "Paid";
+
+    document.getElementById("invoice")
+    .value =
+    createInvoice();
+
+    document.getElementById("result")
+    .style.display = "none";
+
+}
+
+</script>
+
+</body>
+</html>
